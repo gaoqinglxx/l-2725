@@ -104,15 +104,7 @@ class ChessEngine:
         if piece is None:
             return []
 
-        moves = self._get_potential_moves(pos, piece)
-        
-        # 过滤会导致己方被将军的走法
-        valid_moves = []
-        for move in moves:
-            if self._is_safe_move(pos, move, piece.color):
-                valid_moves.append(move)
-        
-        return valid_moves
+        return self._get_potential_moves(pos, piece)
 
     def _get_potential_moves(self, pos: Position, piece: Piece) -> list[Position]:
         """获取潜在走法（不考虑将军）"""
@@ -356,11 +348,6 @@ class ChessEngine:
         # 每次成功落子都记录一次局面，保证与 undo 一一对应
         position_hash = self._get_position_hash()
         self.position_history.append(position_hash)
-
-        # 检查对方是否无子可走（将死或困毙都判负）
-        if self._has_no_valid_moves(self.current_turn):
-            self.status = GameStatus.RED_WINS if self.current_turn == PieceColor.BLACK else GameStatus.BLACK_WINS
-            return True
 
         # 检查重复局面（三次重复判和）
         if self.position_history.count(position_hash) >= 3:
